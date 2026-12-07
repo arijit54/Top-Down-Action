@@ -41,6 +41,7 @@ button:hover{background:#e33650}button:focus-visible{outline:3px solid var(--cy)
 kbd{font:600 13px 'IBM Plex Sans',sans-serif;background:var(--panel);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:2px 8px;white-space:nowrap;color:var(--ink)}
 .keys dd{margin:0;color:var(--mut)}
 .info ul{margin:0;padding-left:18px;color:var(--mut)}.info li{margin-bottom:6px}.info b{color:var(--ink)}
+.pad-h{margin-top:24px!important}.note{color:var(--mut);font-size:14px;margin:10px 0 0}
 .touch{display:none;color:var(--mut);text-align:center;margin:10px 0 0}
 @media (hover:none) and (pointer:coarse){.touch{display:block}}
 </style>
@@ -55,7 +56,7 @@ kbd{font:600 13px 'IBM Plex Sans',sans-serif;background:var(--panel);border:1px 
     <canvas id="game" width="1280" height="720" aria-label="Game view"></canvas>
     <div id="ov"></div>
   </div>
-  <p class="touch">This prototype needs a keyboard and mouse.</p>
+  <p class="touch">This prototype needs a keyboard and mouse, or a game controller.</p>
 </div>
 <section class="info">
   <div>
@@ -70,6 +71,17 @@ kbd{font:600 13px 'IBM Plex Sans',sans-serif;background:var(--panel);border:1px 
       <dt><kbd>R</kbd></dt><dd>Reload the pistol</dd>
       <dt><kbd>Esc</kbd> · <kbd>M</kbd></dt><dd>Pause · mute</dd>
     </dl>
+    <h3 class="pad-h">Controller</h3>
+    <dl class="keys">
+      <dt><kbd>Left stick</kbd></dt><dd>Move (the D-pad works too)</dd>
+      <dt><kbd>Right stick</kbd></dt><dd>Aim, with light aim assist</dd>
+      <dt><kbd>RT</kbd></dt><dd>Shoot, hold for automatic fire</dd>
+      <dt><kbd>X</kbd> / <kbd>RB</kbd></dt><dd>Strike or finish</dd>
+      <dt><kbd>A</kbd> / <kbd>LT</kbd></dt><dd>Dodge roll</dd>
+      <dt><kbd>Y</kbd> · <kbd>B</kbd> · <kbd>LB</kbd></dt><dd>Pick up gun · throw gun · reload</dd>
+      <dt><kbd>Start</kbd></dt><dd>Pause, begin, retry</dd>
+    </dl>
+    <p class="note">Xbox layout shown. On PlayStation: Square strikes, Cross rolls, Triangle picks up, Circle throws. If the controller isn't detected, press any button on it.</p>
   </div>
   <div>
     <h3>How the fight works</h3>
@@ -201,7 +213,7 @@ function sparks(x,y){for(let i=0;i<7;i++){const a=rnd(0,TAU),s=rnd(60,260);parts
 function stain(x,y,r,a){dctx.fillStyle=`rgba(${95+Math.random()*35|0},0,${10+Math.random()*10|0},${a})`;dctx.beginPath();dctx.arc(x,y,r,0,TAU);dctx.fill()}
 
 // ---------- combat ----------
-function hurt(){if(P.inv>0||st!=='play')return;P.hp--;stats.taken++;P.inv=.9;shake=15;hitstop=.08;flash=-.4;combo=0;sfx.hurt();blood(P.x,P.y,rnd(-1,1),rnd(-1,1),12);
+function hurt(){if(P.inv>0||st!=='play')return;P.hp--;stats.taken++;P.inv=.9;shake=15;hitstop=.08;flash=-.4;combo=0;sfx.hurt();rumble(1,1,260);blood(P.x,P.y,rnd(-1,1),rnd(-1,1),12);
  if(P.hp<=0){st='dying';endT=1.1;slowmo(.25,1.2);stain(P.x,P.y,22,.6)}}
 function knock(e,dx,dy,f){e.kx+=dx*f;e.ky+=dy*f}
 function hitEnemy(e,kind,dx,dy){
@@ -216,12 +228,12 @@ function kill(e,fin,dx,dy){e.st='dead';stats.kills++;combo=comboT>0?combo+1:1;co
  for(let i=0;i<7;i++)stain(e.x+rnd(-14,14),e.y+rnd(-14,14),rnd(6,13),.5);
  drawMan(dctx,e.x,e.y,e.da??0,{...e,suit:shade(e.suit),lying:1});
  if(fin){stats.fin++;const heal=P.hp<P.max;P.hp=Math.min(P.max,P.hp+1);const am=e.type==='gun'?6:4;P.res+=am;
-  pop(e.x,e.y-28,`+${am} ammo${heal?'  +1 health':''}`,'#7fe3ff',17);sfx.fin();hitstop=.09;shake=13;flash=.14;slowmo(.3,.16);blood(e.x,e.y,dx,dy,16)}
+  pop(e.x,e.y-28,`+${am} ammo${heal?'  +1 health':''}`,'#7fe3ff',17);sfx.fin();rumble(.8,.5,160);hitstop=.09;shake=13;flash=.14;slowmo(.3,.16);blood(e.x,e.y,dx,dy,16)}
  else{if(e.type==='gun')picks.push({x:e.x+rnd(-8,8),y:e.y+rnd(-8,8),n:6,t:0});sfx.hit();hitstop=.06;shake=Math.max(shake,8)}
  if(e.w==='smg'||e.w==='shotgun')dropGun(e.w,GUNS[e.w].max,e.x,e.y);
  if(combo>1)pop(P.x,P.y-34,`${combo}× chain`,'#ff6b80',20)}
 function dropGun(w,ammo,x,y){guns.push({w,ammo,x:clamp(x+rnd(-10,10),40,W-40),y:clamp(y+rnd(-10,10),40,H-40),rot:rnd(0,TAU),t:0});
- if(!hinted){hinted=true;pop(x,y-44,`F to pick up the ${GUNS[w].name}`,'#ffd27a',16)}}
+ if(!hinted){hinted=true;pop(x,y-44,`${K('F','Y')} to pick up the ${GUNS[w].name}`,'#ffd27a',16)}}
 function pickUp(){let best=null,bd=40;for(const q of guns){const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<bd){bd=d;best=q}}if(!best)return;
  guns.splice(guns.indexOf(best),1);if(P.wpn&&P.wpn.ammo>0)dropGun(P.wpn.w,P.wpn.ammo,P.x,P.y);
  P.wpn={w:best.w,ammo:best.ammo};P.fcd=.12;sfx.cock();pop(P.x,P.y-30,`${GUNS[best.w].name} · ${best.ammo}`,'#ffd27a',16)}
@@ -239,7 +251,8 @@ function shoot(){
  for(let i=0;i<G.pel;i++){const a=P.ang+(G.pel>1?(i/(G.pel-1)-.5)*2*sp+rnd(-.03,.03):rnd(-sp,sp));if(fireRay(a,G.range))any=true}
  if(any)stats.hits++;
  parts.push({x:P.x,y:P.y,vx:Math.cos(P.ang+1.6)*rnd(90,150),vy:Math.sin(P.ang+1.6)*rnd(90,150),l:.35,m:.35,c:P.wpn&&P.wpn.w==='shotgun'?'#b8282f':'#d8a54a',s:P.wpn&&P.wpn.w==='shotgun'?3.2:2.2,stain:2});
- if(P.wpn){sfx[P.wpn.w]();if(P.wpn.ammo===0)pop(P.x,P.y-30,'Empty. Click or Q to throw it','#ffd27a',15)}
+ rumble(P.wpn&&P.wpn.w==='shotgun'?.9:.15,.4,P.wpn&&P.wpn.w==='shotgun'?140:50);
+ if(P.wpn){sfx[P.wpn.w]();if(P.wpn.ammo===0)pop(P.x,P.y-30,K('Empty. Click or Q to throw it','Empty. B to throw it'),'#ffd27a',15)}
  else{sfx.shot();if(P.mag===0)reload()}}
 function fireRay(a,range){
  const dx=Math.cos(a)*range,dy=Math.sin(a)*range;
@@ -264,15 +277,15 @@ function enemyFire(e){const sg=e.type==='shotgun',n=sg?6:1,spr=sg?.34:e.type==='
 function update(dt){
  time+=dt;
  if(st==='play'){
-  const k=keys;let mx=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0),my=(k.KeyS||k.ArrowDown?1:0)-(k.KeyW||k.ArrowUp?1:0);const ml=Math.hypot(mx,my);if(ml){mx/=ml;my/=ml}
-  P.ang=Math.atan2(mouse.y-P.y,mouse.x-P.x);
+  const k=keys;let mx=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0),my=(k.KeyS||k.ArrowDown?1:0)-(k.KeyW||k.ArrowUp?1:0);if(padOn&&(pad.mx||pad.my)){mx=pad.mx;my=pad.my}const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
+  if(padOn)padAim();P.ang=Math.atan2(mouse.y-P.y,mouse.x-P.x);
   for(const n of['fcd','mcd','dcd','inv','swing'])P[n]=Math.max(0,P[n]-dt);P.kick=Math.max(0,P.kick-dt*8);
   if(P.dt>0){P.x+=P.dx*560*dt;P.y+=P.dy*560*dt;P.dt-=dt;if(Math.random()<.6)parts.push({x:P.x,y:P.y,vx:0,vy:0,l:.18,m:.18,c:'rgba(127,227,255,.35)',s:9,ghost:1})}
   else if(P.lock>0){P.lock-=dt;P.vx=P.vy=0}
   else{const sp=235*(P.rl>0?.85:1),f=Math.min(1,dt*14);P.vx+=(mx*sp-P.vx)*f;P.vy+=(my*sp-P.vy)*f;P.x+=P.vx*dt;P.y+=P.vy*dt}
   pushOut(P);
-  if(want.dodge&&P.dcd<=0&&P.dt<=0&&P.lock<=0){const d=ml?[mx,my]:[Math.cos(P.ang),Math.sin(P.ang)];P.dx=d[0];P.dy=d[1];P.dt=.26;P.dcd=.6;P.inv=Math.max(P.inv,.3);sfx.roll()}
-  if(mouse.down)shoot();if(want.melee)melee();if(want.reload)reload();if(want.pick)pickUp();if(want.toss)toss();
+  if(want.dodge&&P.dcd<=0&&P.dt<=0&&P.lock<=0){const l=Math.hypot(mx,my),d=l>.1?[mx/l,my/l]:[Math.cos(P.ang),Math.sin(P.ang)];P.dx=d[0];P.dy=d[1];P.dt=.26;P.dcd=.6;P.inv=Math.max(P.inv,.3);sfx.roll()}
+  if(mouse.down||(padOn&&pad.fire))shoot();if(want.melee)melee();if(want.reload)reload();if(want.pick)pickUp();if(want.toss)toss();
   for(const q of guns)q.t+=dt;
   if(P.rl>0){P.rl-=dt;if(P.rl<=0){const n=Math.min(12-P.mag,P.res);P.mag+=n;P.res-=n;sfx.click()}}
   for(let i=picks.length-1;i>=0;i--){const p=picks[i];p.t+=dt;if(Math.hypot(p.x-P.x,p.y-P.y)<26){P.res+=p.n;pop(p.x,p.y-18,`+${p.n} ammo`,'#7fe3ff',15);sfx.pick();picks.splice(i,1)}}
@@ -387,14 +400,14 @@ function render(rdt){
  for(const t of thrown){g.save();g.translate(t.x,t.y);g.rotate(t.rot);drawGun(g,t.w,-10);g.restore()}
  drawRoom();
  for(const q of guns)if(st==='play'&&Math.hypot(q.x-P.x,q.y-P.y)<40){g.fillStyle='#ffd27a';g.fillRect(q.x-11,q.y-46,22,22);g.textAlign='center';g.textBaseline='middle';
-  g.fillStyle='#0c0406';g.font=`600 15px ${FONT_B}`;g.fillText('F',q.x,q.y-35);g.fillStyle='#ffd27a';g.font=`600 14px ${FONT_B}`;g.fillText(`${GUNS[q.w].name} · ${q.ammo}`,q.x,q.y+32)}
+  g.fillStyle='#0c0406';g.font=`600 15px ${FONT_B}`;g.fillText(K('F','Y'),q.x,q.y-35);g.fillStyle='#ffd27a';g.font=`600 14px ${FONT_B}`;g.fillText(`${GUNS[q.w].name} · ${q.ammo}`,q.x,q.y+32)}
  for(const e of E)if(RANGED[e.type]&&e.st==='wind'){const p=1-e.t/e.wmax;
   if(e.type==='shotgun'){g.fillStyle=`rgba(255,50,75,${.06+p*.2})`;g.beginPath();g.moveTo(e.x,e.y);g.arc(e.x,e.y,300,e.ang-.18,e.ang+.18);g.closePath();g.fill();continue}
   const dx=Math.cos(e.ang)*1400,dy=Math.sin(e.ang)*1400,t=rayWalls(e.x,e.y,dx,dy);
   g.strokeStyle=`rgba(255,50,75,${.2+p*.6})`;g.lineWidth=1+p*1.5;g.beginPath();g.moveTo(e.x+Math.cos(e.ang)*20,e.y+Math.sin(e.ang)*20);g.lineTo(e.x+dx*t,e.y+dy*t);g.stroke()}
  for(const e of E)if(e.st==='down'){drawMan(g,e.x,e.y,e.da,{...e,lying:1});const near=st==='play'&&Math.hypot(e.x-P.x,e.y-P.y)<60;
   g.strokeStyle=near?'#7fe3ff':'rgba(243,230,216,.55)';g.lineWidth=2.5;g.beginPath();g.arc(e.x,e.y,e.r+12,-Math.PI/2,-Math.PI/2+TAU*(e.t/e.dmax));g.stroke();
-  if(near){g.fillStyle='#7fe3ff';g.fillRect(e.x-11,e.y-e.r-38,22,22);g.fillStyle='#0c0406';g.font=`600 15px ${FONT_B}`;g.textAlign='center';g.textBaseline='middle';g.fillText('E',e.x,e.y-e.r-27)}}
+  if(near){g.fillStyle='#7fe3ff';g.fillRect(e.x-11,e.y-e.r-38,22,22);g.fillStyle='#0c0406';g.font=`600 15px ${FONT_B}`;g.textAlign='center';g.textBaseline='middle';g.fillText(K('E','X'),e.x,e.y-e.r-27)}}
  for(const e of E)if(e.st!=='down'){
   if(e.st==='wind'&&!RANGED[e.type]){const p=e.t/e.wmax;g.strokeStyle=`rgba(255,50,75,${.9-p*.5})`;g.lineWidth=3;g.beginPath();g.arc(e.x,e.y,e.r+6+p*16,0,TAU);g.stroke()}
   drawMan(g,e.x,e.y,e.ang,e);
@@ -428,14 +441,14 @@ function hud(){
  if(P.wpn){const G=GUNS[P.wpn.w],x0=180,n=P.wpn.ammo;g.textAlign='left';g.font=`18px ${FONT_T}`;g.fillStyle='#ffd27a';g.fillText(G.name.toUpperCase(),x0,H-96);
   g.font=`44px ${FONT_T}`;g.fillStyle=n?'#ffd27a':'#ff6b80';g.fillText(n,x0,H-44);
   const sg=P.wpn.w==='shotgun';for(let i=0;i<G.max;i++){g.fillStyle=i<n?(sg?'#c8343c':'#d8a54a'):'rgba(243,230,216,.12)';if(sg)g.fillRect(x0+2+i*13,H-36,9,12);else g.fillRect(x0+2+i*4.5,H-36,3,12)}
-  g.font=`500 13px ${FONT_B}`;g.fillStyle='rgba(243,230,216,.6)';g.fillText(n?'Q to throw':'Click or Q to throw',x0,H-12)}
+  g.font=`500 13px ${FONT_B}`;g.fillStyle='rgba(243,230,216,.6)';g.fillText(K(n?'Q to throw':'Click or Q to throw','B to throw'),x0,H-12)}
  g.textAlign='right';g.font=`34px ${FONT_T}`;g.fillStyle='#f3e6d8';g.fillText(score.toLocaleString(),W-40,62);
  if(combo>1){g.font=`22px ${FONT_T}`;g.fillStyle='#ff6b80';g.fillText(`${combo}× chain`,W-40,92);g.fillStyle='rgba(255,107,128,.3)';g.fillRect(W-140,100,100,3);g.fillStyle='#ff6b80';g.fillRect(W-140,100,100*comboT/3.2,3)}
  if(bannerT>0){g.globalAlpha=clamp(bannerT,0,1)*clamp((3.2-bannerT)*4,0,1);g.textAlign='center';g.font=`30px ${FONT_T}`;g.fillStyle='#f3e6d8';g.fillText(banner,W/2,120);g.globalAlpha=1}
  if(st==='play'&&wave===0&&time<16){g.textAlign='right';g.font=`500 15px ${FONT_B}`;g.fillStyle='rgba(243,230,216,.7)';
-  ['Shoot to knock down','E on a downed enemy to finish','Space to roll through attacks'].forEach((t,i)=>g.fillText(t,W-40,H-82+i*22))}
+  (padOn?['RT to shoot and knock down','X on a downed enemy to finish','A to roll through attacks']:['Shoot to knock down','E on a downed enemy to finish','Space to roll through attacks']).forEach((t,i)=>g.fillText(t,W-40,H-82+i*22))}
  g.textAlign='center';g.font=`500 14px ${FONT_B}`;g.fillStyle='rgba(243,230,216,.45)';g.fillText(`${Math.max(0,wave+1)} / ${WAVES.length}`,W/2,H-40)}
-function crosshair(){const x=mouse.x,y=mouse.y;g.strokeStyle='#f3e6d8';g.lineWidth=2;
+function crosshair(){const x=mouse.x,y=mouse.y;if(padOn){g.strokeStyle='rgba(127,227,255,.22)';g.lineWidth=1.5;g.beginPath();g.moveTo(P.x+Math.cos(P.ang)*22,P.y+Math.sin(P.ang)*22);g.lineTo(x,y);g.stroke()}g.strokeStyle='#f3e6d8';g.lineWidth=2;
  for(const a of[0,1,2,3]){const c=Math.cos(a*Math.PI/2),s2=Math.sin(a*Math.PI/2);g.beginPath();g.moveTo(x+c*6,y+s2*6);g.lineTo(x+c*13,y+s2*13);g.stroke()}
  if(P.rl>0){g.strokeStyle='#7fe3ff';g.beginPath();g.arc(x,y,18,-Math.PI/2,-Math.PI/2+TAU*(1-P.rl));g.stroke()}}
 
@@ -443,15 +456,40 @@ function crosshair(){const x=mouse.x,y=mouse.y;g.strokeStyle='#f3e6d8';g.lineWid
 function show(html){ov.innerHTML=html;ov.hidden=false;const b=ov.querySelector('button');if(b){b.onclick=begin;b.focus()}}
 function begin(){audioInit();if(ac&&ac.state==='suspended')ac.resume();reset();st='play';paused=false;ov.hidden=true}
 function fmt(t){const m=Math.floor(t/60),s=(t%60).toFixed(1);return`${m}:${s.padStart(4,'0')}`}
-function showDead(){st='dead';show(`<div class="card"><small>Wave ${wave+1} of ${WAVES.length}</small><h2>Marked.</h2><p>The contract stays open. So does the door. Finish downed enemies to win back health and ammo.</p><button>Try again (Enter)</button></div>`)}
+function showDead(){st='dead';show(`<div class="card"><small>Wave ${wave+1} of ${WAVES.length}</small><h2>Marked.</h2><p>The contract stays open. So does the door. Finish downed enemies to win back health and ammo.</p><button>Try again (${K('Enter','A')})</button></div>`)}
 function showWin(){st='won';const acc=stats.shots?Math.round(stats.hits/stats.shots*100):0;const rank=stats.taken===0?'S':stats.taken===1?'A':stats.taken===2?'B':'C';best=Math.max(best,score);
  show(`<div class="card"><small>Room one cleared</small><h2>The Velvet Room is quiet.</h2><p>Someone paid a lot of money for tonight. Someone in this city knows who.</p>
  <dl><div><dt>Rank</dt><dd>${rank}</dd></div><div><dt>Score</dt><dd>${score.toLocaleString()}</dd></div><div><dt>Time</dt><dd>${fmt(time)}</dd></div><div><dt>Accuracy</dt><dd>${acc}%</dd></div><div><dt>Finishers</dt><dd>${stats.fin}</dd></div><div><dt>Hits taken</dt><dd>${stats.taken}</dd></div></dl>
- <button>Run it again (Enter)</button></div>`)}
-function showIntro(){show(`<div class="card"><small>Act one · The Velvet Room</small><h2>Six years out. One phone call.</h2><p>Someone put your name back in the book: an open contract, paid in full. The Velvet Room was neutral ground. Tonight it isn't. Get out of the room alive.</p><button>Take the contract (Enter)</button></div>`)}
+ <button>Run it again (${K('Enter','A')})</button></div>`)}
+function showIntro(){show(`<div class="card"><small>Act one · The Velvet Room</small><h2>Six years out. One phone call.</h2><p>Someone put your name back in the book: an open contract, paid in full. The Velvet Room was neutral ground. Tonight it isn't. Get out of the room alive.</p><button>Take the contract (${K('Enter','A')})</button></div>`)}
+
+// ---------- gamepad ----------
+let padOn=false,padPrev=[],padIdx=-1,padAimA=-Math.PI/2;const pad={mx:0,my:0,ax:0,ay:0,am:0,fire:false},DZ=.22;
+const K=(kb,pd)=>padOn?pd:kb;
+function stick(x,y){const m=Math.hypot(x,y);if(m<DZ)return[0,0,0];const v=Math.min(1,(m-DZ)/(1-DZ));return[x/m*v,y/m*v,v]}
+function rumble(strong,weak,ms){if(!padOn)return;try{const gp=navigator.getGamepads()[padIdx];if(gp&&gp.vibrationActuator)gp.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:strong,weakMagnitude:weak})}catch(e){}}
+function pollPad(){let gp=null;try{for(const q of(navigator.getGamepads?navigator.getGamepads():[]))if(q&&q.connected){gp=q;break}}catch(e){}
+ if(!gp){pad.fire=false;pad.mx=pad.my=pad.am=0;return}
+ padIdx=gp.index;const b=i=>{const x=gp.buttons[i];return!!x&&(x.pressed||x.value>.5)},hit=i=>b(i)&&!padPrev[i];
+ if(!padOn&&(gp.buttons.some((x,i)=>b(i))||gp.axes.some(a=>Math.abs(a)>.5))){padOn=true;document.body.classList.add('pad')}
+ [pad.mx,pad.my]=stick(gp.axes[0]||0,gp.axes[1]||0);
+ if(b(12))pad.my=-1;if(b(13))pad.my=1;if(b(14))pad.mx=-1;if(b(15))pad.mx=1;
+ [pad.ax,pad.ay,pad.am]=stick(gp.axes[2]||0,gp.axes[3]||0);pad.fire=b(7);
+ const menu=st==='intro'||st==='dead'||st==='won';
+ if(menu&&(hit(0)||hit(9)))begin();
+ else if(st==='play'){
+  if(hit(9)||(paused&&hit(1)))togglePause();
+  else if(!paused){if(hit(7))mouse.fresh=true;if(hit(0)||hit(6))want.dodge=true;if(hit(2)||hit(5))want.melee=true;if(hit(3))want.pick=true;if(hit(1))want.toss=true;if(hit(4))want.reload=true}}
+ padPrev=gp.buttons.map((x,i)=>b(i))}
+function padAim(){if(pad.am>0)padAimA=Math.atan2(pad.ay,pad.ax);const a=padAimA;let tx=null,ty=null,bd=1;
+ for(const e of E){if(e.st==='dead')continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d>720)continue;
+  const df=Math.abs(angDiff(a,Math.atan2(e.y-P.y,e.x-P.x))),lim=up(e)?.24:.12,sc=df+(up(e)?0:.2);if(df<lim&&sc<bd&&los(P,e)){bd=sc;tx=e.x;ty=e.y}}
+ if(tx!==null){mouse.x=tx;mouse.y=ty}else{mouse.x=P.x+Math.cos(a)*170;mouse.y=P.y+Math.sin(a)*170}}
+window.addEventListener('gamepadconnected',()=>{if(st==='play')pop(P.x,P.y-40,'Controller connected','#7fe3ff',16)});
+function togglePause(){paused=!paused;if(paused)show(`<div class="card"><h2>Paused</h2><p>Press ${K('Esc','Start')} to return to the fight.</p></div>`);else ov.hidden=true}
 
 // ---------- input ----------
-function toWorld(e){const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*W;mouse.y=(e.clientY-r.top)/r.height*H}
+function toWorld(e){if(e.type==='mousemove'&&padOn&&Math.abs(e.movementX)+Math.abs(e.movementY)<2)return;if(padOn){padOn=false;document.body.classList.remove('pad')}const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*W;mouse.y=(e.clientY-r.top)/r.height*H}
 window.addEventListener('mousemove',toWorld);
 cv.addEventListener('mousedown',e=>{toWorld(e);if(st!=='play'||paused)return;if(e.button===0){mouse.down=true;mouse.fresh=true}else if(e.button===2)want.melee=true;e.preventDefault()});
 window.addEventListener('mouseup',e=>{if(e.button===0)mouse.down=false});
@@ -460,16 +498,16 @@ window.addEventListener('keydown',e=>{
  if(st==='play'&&['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
  if(e.code==='Enter'&&(st==='intro'||st==='dead'||st==='won')){e.preventDefault();begin();return}
  if(e.code==='KeyM'){muted=!muted;return}
- if(e.code==='Escape'&&st==='play'){paused=!paused;if(paused)show('<div class="card"><h2>Paused</h2><p>Press Esc to return to the fight.</p></div>');else ov.hidden=true;return}
+ if(e.code==='Escape'&&st==='play'){togglePause();return}
  keys[e.code]=true;if(e.repeat||st!=='play')return;
  if(e.code==='KeyE')want.melee=true;if(e.code==='Space'||e.code==='ShiftLeft'||e.code==='ShiftRight')want.dodge=true;if(e.code==='KeyR')want.reload=true;if(e.code==='KeyF')want.pick=true;if(e.code==='KeyQ')want.toss=true});
 window.addEventListener('keyup',e=>{keys[e.code]=false});
-window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouse.down=false;if(st==='play'&&!paused){paused=true;show('<div class="card"><h2>Paused</h2><p>Press Esc to return to the fight.</p></div>')}});
+window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouse.down=false;if(st==='play'&&!paused)togglePause()});
 
 // ---------- loop ----------
 const ro=new ResizeObserver(()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(320,Math.round(r.width*d));cv.height=Math.round(cv.width*9/16)});ro.observe(cv);
 let last=performance.now();
-function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;
+function frame(now){const rdt=Math.min(.05,(now-last)/1000);last=now;pollPad();
  if((st==='play'||st==='dying'||st==='winning')&&!paused){
   if(hitstop>0)hitstop-=rdt;else{if(slowT>0){slowT-=rdt;if(slowT<=0)slow=1}update(rdt*slow)}
   if(st==='dying'){endT-=rdt;if(endT<=0)showDead()}

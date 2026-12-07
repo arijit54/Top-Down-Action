@@ -12,6 +12,14 @@ Open `index.html` in any modern browser. No build step or dependencies.
 - **F**: pick up a dropped shotgun or SMG · **Q**: throw your gun (knocks down whoever it hits)
 - **R**: reload the pistol · **Esc**: pause · **M**: mute
 
+### Controller (Xbox layout; PlayStation equivalents in brackets)
+- **Left stick / D-pad**: move · **Right stick**: aim (light aim assist) · **RT** [R2]: shoot
+- **X** [Square] or **RB** [R1]: strike / finish · **A** [Cross] or **LT** [L2]: dodge roll
+- **Y** [Triangle]: pick up gun · **B** [Circle]: throw gun · **LB** [L1]: reload · **Start**: pause / begin / retry
+
+On-screen prompts switch to controller buttons when the pad is used, and back on mouse movement.
+Supports rumble where the browser allows it. If the pad isn't detected, press any button on it.
+
 ## Core loop
 Shoot or strike to knock enemies down, then finish them up close to get ammo and health back.
 Downed enemies get back up after a few seconds. Gunmen show a red laser before they fire, and
