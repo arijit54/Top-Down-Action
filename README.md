@@ -9,13 +9,15 @@ Open `index.html` in any modern browser. No build step or dependencies.
 - **WASD**: move · **Mouse**: aim, click or hold to shoot
 - **E / right click**: strike; on a downed enemy, a finisher (+ammo, +health)
 - **Space / Shift**: dodge roll (can't be hit while rolling)
+- **G**: grab a human shield, again (or strike) to throw them · **C**: bullet time
 - **F**: pick up a dropped shotgun or SMG · **Q**: throw your gun (knocks down whoever it hits)
 - **R**: reload the pistol · **Esc**: pause · **M**: mute
 
 ### Controller (Xbox layout; PlayStation equivalents in brackets)
 - **Left stick / D-pad**: move · **Right stick**: aim (light aim assist) · **RT** [R2]: shoot
-- **X** [Square] or **RB** [R1]: strike / finish · **A** [Cross] or **LT** [L2]: dodge roll
-- **Y** [Triangle]: pick up gun · **B** [Circle]: throw gun · **LB** [L1]: reload · **Start**: pause / begin / retry
+- **X** [Square] or **RB** [R1]: strike / finish · **A** [Cross]: dodge roll
+- **LB** [L1]: grab human shield / throw · **LT** [L2]: bullet time
+- **Y** [Triangle]: pick up gun · **B** [Circle]: throw gun · **View** [Share]: reload · **Start**: pause / begin / retry
 
 On-screen prompts switch to controller buttons when the pad is used, and back on mouse movement.
 Supports rumble where the browser allows it. If the pad isn't detected, press any button on it.
@@ -37,3 +39,13 @@ when killed. Picked-up guns can't be reloaded: empty them, then throw them (clic
 
 Enemy tells: gunmen and SMG gunmen show a red laser before firing (the SMG fires a 5-round burst);
 shotgunners show a red cone.
+
+## Moves
+- **Tackle**: roll into an enemy to knock them down. Brutes stop you and get staggered.
+- **Counter**: strike an enemy during their wind-up (red ring, laser or cone) to drop them instantly, brutes included.
+- **Human shield**: grab a non-brute enemy up close. They absorb 3 hits from the front, break free after 5 seconds,
+  and can be thrown: the body knocks down everyone it hits on the way.
+- **Chain finishers**: while a kill chain is active, the finisher reaches 240px and dashes you to the next downed enemy.
+  Strikes pressed during a finisher are buffered so chains flow.
+- **Bullet time**: a meter fills from knockdowns, kills, finishers, tackles, counters and throws. At 30% or more,
+  activate it to slow the world to 30% speed while you move and shoot at full speed. Press again to stop early.
