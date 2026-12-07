@@ -1,7 +1,18 @@
-# Marked: top-down action prototype
+# Marked: top-down action game
 
-A story-driven, top-down gun-fu action game in the crime-thriller genre. This is the first
-combat prototype: one room, the Velvet Room, with four waves of enemies.
+A story-driven, top-down gun-fu action game in the crime-thriller genre, in three chapters.
+
+## Story
+Rook walked away from the city's underworld six years ago. Tonight someone opened a contract on them.
+- **Chapter one: The Velvet Room.** A nightclub that used to be neutral ground. Juno, Rook's old handler, calls.
+- **Chapter two: The Ashgrove.** A hotel where no business is done, until the council revokes Rook's sanctuary.
+  Hale, the concierge, gives up the name in the book: Vesper Crane, Rook's former partner. Juno confesses to giving up Rook's house.
+- **Chapter three: The Foundry.** Vesper's ground. Boss fight: SMG bursts behind a laser, a telegraphed dash, and
+  reinforcements at two-thirds and one-third health. Once Vesper is down, finish Vesper (ending: **The Seat**) or walk
+  out the west door (ending: **The Door**).
+
+Dialogue scenes play between chapters (Enter, click, tap or A to advance; Esc, B or Skip to skip) and characters talk
+over the radio during fights. Progress is saved in the browser so you can continue from the last chapter reached.
 
 Open `index.html` in any modern browser. No build step or dependencies.
 
