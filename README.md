@@ -69,3 +69,9 @@ shotgunners show a red cone.
   Strikes pressed during a finisher are buffered so chains flow.
 - **Bullet time**: a meter fills from knockdowns, kills, finishers, tackles, counters and throws. At 30% or more,
   activate it to slow the world to 30% speed while you move and shoot at full speed. Press again to stop early.
+
+## Presentation
+
+- **3D view.** The game renders with Three.js (r160, vendored in `vendor/three.min.js`, so it works offline) through a tilted orthographic camera. Gameplay is still 2D underneath; only the drawing changed. If WebGL is unavailable the original 2D renderer takes over.
+- **Characters** are jointed low-poly rigs (hips, two-bone legs and arms, torso, head) posed procedurally from game state: walk cycles, two-handed and long-gun aiming, recoil, knife and brute wind-ups, lunges, hostage hands-up, rolls, falls and get-ups, and bodies that stay where they drop.
+- **Cinematic takedowns.** Finishers (three variants: kneeling shot, stomp, knee drop), counters (front kick), chain finishers, human shields, multi-body throws, big combos and the boss going down slow time, push the camera in, and add letterbox bars with a caption.
