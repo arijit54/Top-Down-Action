@@ -22,6 +22,15 @@ Open `index.html` in any modern browser. No build step or dependencies.
 On-screen prompts switch to controller buttons when the pad is used, and back on mouse movement.
 Supports rumble where the browser allows it. If the pad isn't detected, press any button on it.
 
+### Touch (phones and tablets)
+Play in landscape; the page goes fullscreen and asks you to rotate if the phone is upright.
+- **Left thumb**: floating move stick, anywhere on the left side
+- **Right thumb**: floating aim stick; push past halfway to fire. Aim assist helps, and with no
+  aim input you face the nearest visible enemy
+- **Buttons**: Strike (becomes Finish or Throw when relevant), Roll, Grab, Focus (bullet time,
+  with a meter ring), a Pick up / Throw button that appears only when needed, and Pause
+- Strike and Grab reach enemies in any direction on touch, since you can't aim and strike at once
+
 ## Core loop
 Shoot or strike to knock enemies down, then finish them up close to get ammo and health back.
 Downed enemies get back up after a few seconds. Gunmen show a red laser before they fire, and
